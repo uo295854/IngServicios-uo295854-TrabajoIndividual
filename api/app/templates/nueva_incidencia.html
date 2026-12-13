@@ -1,0 +1,26 @@
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>ServiceDesk - Nueva incidencia</title>
+  </head>
+  <body>
+  <a href="{{ url_for('html.tabla_incidencias') }}">Volver a la lista</a>
+  <h1>Nueva incidencia</h1>
+  <form action="{{ url_for('html.crear_incidencia') }}" method="POST">
+    <label for="title">Título</label>
+    <input type="text" name="title" required></br>
+    <label for="description">Descripción</label>
+    <input type="text" name="description"></br>
+    <label for="priority">Prioridad</label>
+    <select name="priority">
+      <option value="low">low</option>
+      <option value="medium" selected>medium</option>
+      <option value="high">high</option>
+      <option value="critical">critical</option>
+    </select></br>
+    <label for="created_by">Id de usuario que la crea</label>
+    <input type="number" name="created_by" required></br>
+    <input type="submit" value="Crear">
+  </form>
+  </body>
+</html>

@@ -1,0 +1,32 @@
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>ServiceDesk - Incidencias</title>
+  </head>
+  <body>
+  <h1>Incidencias</h1>
+  <a href="{{ url_for('html.nueva_incidencia') }}">Nueva incidencia</a>
+    <table border="1">
+      <!-- Cabecera de la tabla -->
+      <tr>
+        <th>Id</th>
+        <th>Título</th>
+        <th>Prioridad</th>
+        <th>Estado</th>
+        <th>Creada por</th>
+        <th>Asignada a</th>
+      </tr>
+      <!-- Una fila por cada incidencia -->
+      {% for incidencia in incidencias %}
+      <tr>
+        <td>{{ incidencia.id }}</td>
+        <td><a href="{{ url_for('html.ver_incidencia', id=incidencia.id) }}">{{ incidencia.title }}</a></td>
+        <td>{{ incidencia.priority }}</td>
+        <td>{{ incidencia.status }}</td>
+        <td>{{ incidencia.created_by }}</td>
+        <td>{{ incidencia.assigned_to or "-" }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+  </body>
+</html>

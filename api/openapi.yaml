@@ -1,0 +1,323 @@
+swagger: "2.0"
+info:
+  description: |
+    Interfaz REST del servicio ServiceDesk de gestión de incidencias.
+
+    Todas las peticiones con cuerpo (POST y PUT) deben enviar JSON con la
+    cabecera `Content-Type: application/json`. Si no se envía JSON, la
+    respuesta es `415 Unsupported Media Type`.
+  version: "1.0.0"
+  title: "API ServiceDesk"
+# Sin "host": Swagger UI usa el mismo servidor desde el que se sirve la documentación
+basePath: "/api"
+tags:
+- name: "incidencias"
+  description: "Consulta, creación, modificación y borrado de incidencias"
+- name: "comentarios"
+  description: "Comentarios asociados a una incidencia"
+schemes:
+- "https"
+- "http"
+paths:
+  /incidents:
+    get:
+      tags:
+      - "incidencias"
+      summary: "Obtener la lista de incidencias"
+      description: "Devuelve todas las incidencias ordenadas por id."
+      produces:
+      - "application/json"
+      responses:
+        200:
+          description: "OK"
+          schema:
+            type: array
+            items:
+              $ref: "#/definitions/Incident"
+    post:
+      tags:
+      - "incidencias"
+      summary: "Crear una incidencia"
+      description: |
+        Los campos `title` y `created_by` son obligatorios. `created_by` y
+        `assigned_to` deben ser ids de usuarios existentes.
+        Si se omiten, `priority` toma el valor `medium` y `status` el valor `open`.
+
+        Ejemplo:
+        ```
+        curl -X POST https://156.35.165.6/api/incidents \
+             -H "Content-Type: application/json" \
+             -d '{"title": "Impresora rota", "created_by": 1, "priority": "high"}'
+        ```
+      consumes:
+      - "application/json"
+      produces:
+      - "application/json"
+      parameters:
+      - in: "body"
+        name: "body"
+        description: "JSON con los datos de la incidencia a crear"
+        required: true
+        schema:
+          $ref: "#/definitions/IncidentPOST"
+      responses:
+        201:
+          description: "Incidencia creada. El JSON de respuesta incluye su id"
+          schema:
+            $ref: "#/definitions/Incident"
+        415:
+          description: "No se ha enviado JSON"
+        422:
+          description: |
+            Datos incorrectos: falta `title` o `created_by`, el usuario indicado
+            no existe, o `priority`/`status` no tienen un valor permitido
+  /incidents/{id}:
+    get:
+      tags:
+      - "incidencias"
+      summary: "Obtener una incidencia a partir de su id"
+      produces:
+      - "application/json"
+      parameters:
+      - $ref: "#/parameters/incidentId"
+      responses:
+        200:
+          description: "OK"
+          schema:
+            $ref: "#/definitions/Incident"
+        404:
+          description: "Incidencia no encontrada"
+    put:
+      tags:
+      - "incidencias"
+      summary: "Modificar una incidencia"
+      description: |
+        Todos los campos son opcionales. Sólo los que se reciban serán actualizados.
+        `updated_at` se actualiza automáticamente. `created_by` no se puede modificar.
+
+        Ejemplo (cambiar el estado):
+        ```
+        curl -X PUT https://156.35.165.6/api/incidents/1 \
+             -H "Content-Type: application/json" \
+             -d '{"status": "resolved"}'
+        ```
+      consumes:
+      - "application/json"
+      produces:
+      - "application/json"
+      parameters:
+      - $ref: "#/parameters/incidentId"
+      - in: "body"
+        name: "body"
+        description: "JSON con los campos a modificar"
+        required: true
+        schema:
+          $ref: "#/definitions/IncidentPUT"
+      responses:
+        200:
+          description: "Incidencia modificada. Se devuelve con sus nuevos datos"
+          schema:
+            $ref: "#/definitions/Incident"
+        404:
+          description: "Incidencia no encontrada"
+        415:
+          description: "No se ha enviado JSON"
+        422:
+          description: |
+            Datos incorrectos: `priority`/`status` no tienen un valor permitido,
+            o `assigned_to` no es un id de usuario existente
+    delete:
+      tags:
+      - "incidencias"
+      summary: "Borrar una incidencia"
+      description: |
+        Borra la incidencia y todos sus comentarios.
+
+        Ejemplo:
+        ```
+        curl -X DELETE https://156.35.165.6/api/incidents/1
+        ```
+      parameters:
+      - $ref: "#/parameters/incidentId"
+      responses:
+        204:
+          description: "Incidencia borrada (respuesta sin contenido)"
+        404:
+          description: "Incidencia no encontrada"
+  /incidents/{id}/comments:
+    get:
+      tags:
+      - "comentarios"
+      summary: "Obtener los comentarios de una incidencia"
+      description: "Devuelve los comentarios ordenados por fecha. Si no tiene ninguno, devuelve una lista vacía."
+      produces:
+      - "application/json"
+      parameters:
+      - $ref: "#/parameters/incidentId"
+      responses:
+        200:
+          description: "OK"
+          schema:
+            type: array
+            items:
+              $ref: "#/definitions/Comment"
+        404:
+          description: "Incidencia no encontrada"
+    post:
+      tags:
+      - "comentarios"
+      summary: "Añadir un comentario a una incidencia"
+      description: |
+        Los campos `user_id` y `comment` son obligatorios. `user_id` debe ser
+        el id de un usuario existente.
+
+        Ejemplo:
+        ```
+        curl -X POST https://156.35.165.6/api/incidents/2/comments \
+             -H "Content-Type: application/json" \
+             -d '{"user_id": 3, "comment": "Revisando el tóner"}'
+        ```
+      consumes:
+      - "application/json"
+      produces:
+      - "application/json"
+      parameters:
+      - $ref: "#/parameters/incidentId"
+      - in: "body"
+        name: "body"
+        description: "JSON con los datos del comentario"
+        required: true
+        schema:
+          $ref: "#/definitions/CommentPOST"
+      responses:
+        201:
+          description: "Comentario creado. El JSON de respuesta incluye su id"
+          schema:
+            $ref: "#/definitions/Comment"
+        404:
+          description: "Incidencia no encontrada"
+        415:
+          description: "No se ha enviado JSON"
+        422:
+          description: "Datos incorrectos: falta `user_id` o `comment`, o el usuario no existe"
+parameters:
+  incidentId:
+    name: "id"
+    in: "path"
+    description: "Id de la incidencia"
+    required: true
+    type: integer
+definitions:
+  Incident:
+    type: object
+    properties:
+      id:
+        type: integer
+        example: 1
+      title:
+        type: string
+        example: "Impresora rota"
+      description:
+        type: string
+        description: "Puede ser null"
+        example: "La impresora de la planta 2 no imprime"
+      priority:
+        type: string
+        enum: ["low", "medium", "high", "critical"]
+        example: "high"
+      status:
+        type: string
+        enum: ["open", "in_progress", "resolved", "closed"]
+        example: "open"
+      created_by:
+        type: integer
+        description: "Id del usuario que creó la incidencia"
+        example: 1
+      assigned_to:
+        type: integer
+        description: "Id del usuario asignado. Puede ser null"
+        example: 3
+      created_at:
+        type: string
+        description: "Fecha de creación"
+        example: "Sat, 12 Dec 2026 16:17:49 GMT"
+      updated_at:
+        type: string
+        description: "Fecha de la última modificación"
+        example: "Sat, 12 Dec 2026 16:20:03 GMT"
+  IncidentPOST:
+    type: object
+    required:
+    - title
+    - created_by
+    properties:
+      title:
+        type: string
+        example: "Impresora rota"
+      description:
+        type: string
+        example: "La impresora de la planta 2 no imprime"
+      priority:
+        type: string
+        enum: ["low", "medium", "high", "critical"]
+        default: "medium"
+      status:
+        type: string
+        enum: ["open", "in_progress", "resolved", "closed"]
+        default: "open"
+      created_by:
+        type: integer
+        example: 1
+      assigned_to:
+        type: integer
+        example: 3
+  IncidentPUT:
+    type: object
+    properties:
+      title:
+        type: string
+        example: "Impresora rota (planta 2)"
+      description:
+        type: string
+        example: "Sigue sin imprimir tras reiniciarla"
+      priority:
+        type: string
+        enum: ["low", "medium", "high", "critical"]
+      status:
+        type: string
+        enum: ["open", "in_progress", "resolved", "closed"]
+        example: "resolved"
+      assigned_to:
+        type: integer
+        example: 2
+  Comment:
+    type: object
+    properties:
+      id:
+        type: integer
+        example: 16
+      incident_id:
+        type: integer
+        example: 2
+      user_id:
+        type: integer
+        example: 3
+      comment:
+        type: string
+        example: "Revisando el tóner"
+      created_at:
+        type: string
+        description: "Fecha de creación"
+        example: "Sat, 12 Dec 2026 16:25:10 GMT"
+  CommentPOST:
+    type: object
+    required:
+    - user_id
+    - comment
+    properties:
+      user_id:
+        type: integer
+        example: 3
+      comment:
+        type: string
+        example: "Revisando el tóner"
