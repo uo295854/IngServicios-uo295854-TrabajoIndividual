@@ -1,0 +1,5 @@
+sudo openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
+  -keyout /etc/ssl/private/servicedesk.key \
+  -out /etc/ssl/certs/servicedesk.crt \
+  -subj "/CN=156.35.165.6" \
+  -addext "subjectAltName=IP:156.35.165.6"
