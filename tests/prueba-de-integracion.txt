@@ -1,20 +1,21 @@
 Esta prueba no se realiza automaticamente ejecutando un script. Tiene parte manual y parte de ejecutar scripts.
 
 Paso 1: Web
-Vamos a https://156.35.165.6/html/incidents y creamos un incidente
+Vamos a https://156.35.165.6/html/incidents y creamos una incidencia
 
 Paso 2: API
-Ejecutamos el siguiente comando para ver la creacion del incidente en los logs de la API
-journalctl -u servicedesk-api --since "5 min ago" | grep "POST /api/incidents"
+Ejecutamos el siguiente comando para ver la creacion de la incidencia en los logs de la API
+journalctl -u servicedesk-api --since "5 min ago" | grep /api/incidents
 
 Paso 3: PostgreSQL
 Ejecutamos el siguiente comando para ver las ultimas 3 incidencias creadas en la BBDD, y ver que efectivamente se ha creado la incidencia
 psql -h 127.0.0.1 -U servicedesk_app -d servicedesk -c "SELECT id, title, status FROM incidents ORDER BY id DESC LIMIT 3;"
+psql -h 127.0.0.1 -U servicedesk_app -d servicedesk -c "SELECT * FROM comments ORDER BY id DESC LIMIT 3;"
 
-Paso 4: repetimos para el borrado
+Paso 4: repetimos para el borrado (opcional)
     Vamos https://156.35.165.6/html/incidents y borramos la incidencia que acabamos de crear
 
-    Ejecutamos el siguiente comando para ver la creacion del incidente en los logs de la API
+    Ejecutamos el siguiente comando para ver la creacion de la incidencia en los logs de la API
     journalctl -u servicedesk-api --since "5 min ago" 
 
     Ejecutamos el siguiente comando para ver las ultimas 3 incidencias creadas en la BBDD, y ver que efectivamente se ha eliminado la incidencia

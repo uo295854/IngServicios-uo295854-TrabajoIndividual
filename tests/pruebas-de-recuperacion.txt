@@ -3,7 +3,7 @@ Esta prueba no se realiza automaticamente ejecutando un script. Tiene parte manu
 Parte 1: Reiniciar la API y comprobar que sigue operativa (copiar cada comando uno por uno en la terminal)
 sudo systemctl restart servicedesk-api  # reinicio de la API
 systemctl status servicedesk-api        # active (running), PID nuevo, hora de inicio de ahora mismo
-curl -k https://127.0.0.1/api/incidents # comprobacion de que la API responde
+curl -k https://156.35.165.6/api/incidents # comprobacion de que la API responde
 
 Parte 2: Reinicio de la MV
 uptime              #vemos cuanto tiempo lleva encendida la MV
