@@ -85,3 +85,14 @@ def anadir_comentario(id):
     if r.status_code != 201:
         return error(r)
     return redirect(url_for("html.ver_incidencia", id=id))
+
+@html.route("incidents/<int:id>", methods=["POST"])
+def borrar_incidencia(id):
+    """
+    Borra la incidencia mediante la API y vuelve a la lista de incidencias
+    """
+    
+    r=requests.delete(api("/incidents/{}".format(id)))
+    if r.status_code != 204:
+        return error(r)
+    return redirect(url_for("html.tabla_incidencias"))

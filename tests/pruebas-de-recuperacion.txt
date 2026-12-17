@@ -1,0 +1,14 @@
+Esta prueba no se realiza automaticamente ejecutando un script. Tiene parte manual y parte de ejecutar scripts.
+
+Parte 1: Reiniciar la API y comprobar que sigue operativa (copiar cada comando uno por uno en la terminal)
+sudo systemctl restart servicedesk-api  # reinicio de la API
+systemctl status servicedesk-api        # active (running), PID nuevo, hora de inicio de ahora mismo
+curl -k https://127.0.0.1/api/incidents # comprobacion de que la API responde
+
+Parte 2: Reinicio de la MV
+uptime              #vemos cuanto tiempo lleva encendida la MV
+sudo reboot         #reiniciamos la MV
+#nos conectamos de nuevo por ssh
+uptime              #vemos cuanto tiempo lleva encendida la MV para que se vea que se acaba de encender
+systemctl is-active nginx postgresql servicedesk-api ufw
+#comprobar en el navegador que el servicio funciona

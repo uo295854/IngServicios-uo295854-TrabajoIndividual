@@ -1,0 +1,9 @@
+Esta prueba no se realiza automaticamente ejecutando un script. Tiene parte manual y parte de ejecutar scripts.
+
+Paso 1: intentar conectarse a la BBDD desde fuera de la MV
+En la CMD de W10 ejecutar este comando
+curl --max-time 5 telnet://156.35.165.6:5432
+
+Paso 2: ver por qué falla
+sudo ss -tlnp | grep 5432       #deberia mostrar que no hay conexión con 0.0.0.0, la BBDD solo escucha en local
+sudo ufw status                 #muestra los puertos que tenemos abiertos, el 5432 (el de la BBDD) no está abierto
