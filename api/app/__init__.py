@@ -25,5 +25,8 @@ def create_app(config_name):
     from .html import html as html_blueprint
     app.register_blueprint(html_blueprint, url_prefix='/html')
 
+    # Métricas (/metrics) y comprobación de estado (/health)
+    from . import monitoring
+    monitoring.registrar(app)
 
     return app

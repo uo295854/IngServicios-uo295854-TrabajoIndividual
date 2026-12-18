@@ -1,0 +1,49 @@
+groups:
+  - name: servicedesk
+    rules:
+      - alert: ServiceDeskAPIDown
+        expr: up{job="servicedesk-api"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "La API de ServiceDesk no responde"
+          description: "Prometheus no puede leer /metrics de la API desde hace más de 1 minuto."
+
+      - alert: ServiceDeskDatabaseDown
+        expr: servicedesk_database_up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "PostgreSQL no está disponible"
+          description: "La API no puede conectar con la base de datos desde hace más de 1 minuto."
+
+      - alert: ServiceDeskHighErrorRate
+        expr: |
+          sum(rate(servicedesk_http_requests_total{status=~"5.."}[5m]))
+            / sum(rate(servicedesk_http_requests_total[5m])) > 0.05
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Tasa de errores 5xx elevada"
+          description: "Más del 5 % de las peticiones terminan en error 5xx."
+
+      - alert: HighCPUUsage
+        expr: 100 * (1 - avg(rate(node_cpu_seconds_total{mode="idle"}[2m]))) > 90
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "CPU por encima del 90 %"
+          description: "El uso de CPU supera el 90 % desde hace más de 5 minutos."
+
+      - alert: DiskAlmostFull
+        expr: 100 * (1 - node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"}) > 85
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Disco / por encima del 85 %"
+          description: "El disco raíz supera el 85 % de ocupación."
